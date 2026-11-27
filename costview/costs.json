@@ -1,0 +1,8 @@
+[
+  {"service": "rpc", "environment": "prod", "amount": 420.5},
+  {"service": "rpc", "environment": "staging", "amount": 38.0},
+  {"service": "validators", "environment": "prod", "amount": 610.25},
+  {"service": "ci", "environment": "prod", "amount": 74.1},
+  {"service": "observability", "environment": "prod", "amount": 55.0},
+  {"service": "observability", "environment": "staging", "amount": 12.4}
+]
