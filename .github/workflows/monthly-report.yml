@@ -1,0 +1,94 @@
+# Builds last month's report on the 3rd (after GCP finalises the invoice month).
+#
+# Repository variables:  GCP_WORKLOAD_IDENTITY_PROVIDER, GCP_BILLING_SERVICE_ACCOUNT, GCP_BILLING_TABLE
+# Repository secrets:    DIGITALOCEAN_TOKEN (read scope, optional), ANTHROPIC_API_KEY (optional)
+#
+# Bare-metal cost comes from inventory/baremetal.csv in this repository, reviewed like any other change.
+# billing/ is a scratch directory for downloads and is not committed.
+# Without ANTHROPIC_API_KEY the summary uses the template; the report is the same either way.
+name: monthly-report
+
+on:
+  schedule:
+    - cron: "0 6 3 * *"
+  workflow_dispatch:
+    inputs:
+      month:
+        description: "YYYY-MM (default: last month)"
+        required: false
+
+permissions:
+  contents: read
+  id-token: write # Workload Identity Federation, no key file
+
+concurrency:
+  group: monthly-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    env:
+      HAS_DO: ${{ secrets.DIGITALOCEAN_TOKEN != '' }}
+      HAS_AI: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-ai.txt
+
+      - name: Months
+        id: months
+        run: |
+          month="${{ inputs.month }}"
+          [ -n "$month" ] || month=$(date -u -d "$(date -u +%Y-%m-01) -1 month" +%Y-%m)
+          previous=$(date -u -d "${month}-01 -1 month" +%Y-%m)
+          echo "month=$month" >> "$GITHUB_OUTPUT"
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_BILLING_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: GCP billing export (two months)
+        run: |
+          mkdir -p billing
+          m="${{ steps.months.outputs.month }}"; p="${{ steps.months.outputs.previous }}"
+          bq query --format=json --nouse_legacy_sql --max_rows=1000000 \
+            "SELECT invoice.month AS invoice_month, project.id AS project_id, service.description AS service,
+                    sku.description AS sku, resource.name AS resource_name, labels, cost, currency, credits
+             FROM \`${{ vars.GCP_BILLING_TABLE }}\`
+             WHERE invoice.month IN ('${p//-/}', '${m//-/}')" | jq -c '.[]' > billing/gcp.jsonl
+
+      - name: DigitalOcean invoices
+        if: env.HAS_DO == 'true'
+        env:
+          DIGITALOCEAN_ACCESS_TOKEN: ${{ secrets.DIGITALOCEAN_TOKEN }}
+        run: |
+          sudo snap install doctl
+          for m in "${{ steps.months.outputs.previous }}" "${{ steps.months.outputs.month }}"; do
+            uuid=$(doctl invoice list -o json | jq -r --arg m "$m" '(.invoices? // .) | .[] | select(.invoice_period == $m) | .invoice_uuid')
+            [ -n "$uuid" ] && doctl invoice csv "$uuid" "billing/do-$m.csv"
+          done
+
+      - name: Build report
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          args=(--gcp billing/gcp.jsonl --baremetal inventory/baremetal.csv --month "${{ steps.months.outputs.month }}" --out report.json --markdown report.md)
+          for f in billing/do-*.csv; do [ -e "$f" ] && args+=(--digitalocean "$f"); done
+          [ -f "inventory/utilisation-${{ steps.months.outputs.month }}.csv" ] && args+=(--utilisation "inventory/utilisation-${{ steps.months.outputs.month }}.csv")
+          [ "$HAS_AI" = "true" ] && args+=(--ai)
+          python -m costview report "${args[@]}"
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cost-report-${{ steps.months.outputs.month }}
+          path: |
+            report.json
+            report.md
+          retention-days: 400

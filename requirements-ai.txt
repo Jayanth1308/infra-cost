@@ -1,0 +1,3 @@
+# Only needed for `costview report --ai`. Without it the template summary is used.
+-r requirements.txt
+anthropic>=2.16,<3

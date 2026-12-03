@@ -1,0 +1,50 @@
+# How cost is traced to a service, an environment and a component.
+#
+# 1. Labels win. GCP labels and bare-metal tags with these keys are used as they are.
+# 2. Rules fill whatever is still missing, first match first. A rule never overwrites a label.
+#    `match` keys: provider, account, resource, sku (regular expressions, searched).
+# 3. Anything without a service is reported as unallocated, with the line, so it gets an owner.
+
+currency: USD
+
+labels:
+  service: service
+  environment: env
+  component: component
+
+# A service is a "mover" when it changes by at least this much month over month.
+movers:
+  min_amount: 50
+  min_pct: 10
+
+rules:
+  # Environments follow the GCP project when a resource has no env label.
+  - name: chain-prod project
+    match: { provider: gcp, account: "^chain-prod$" }
+    set: { environment: prod }
+  - name: chain-staging project
+    match: { provider: gcp, account: "^chain-staging$" }
+    set: { environment: staging }
+
+  # Internet egress is shared by every public endpoint in the project. It gets a
+  # component so it is visible, and stays unallocated on service until it is split.
+  - name: internet egress
+    match: { provider: gcp, sku: "Network Internet Egress" }
+    set: { component: egress }
+
+  # DigitalOcean invoices carry no tags, so names decide.
+  - name: DO validators
+    match: { provider: digitalocean, resource: "^val-cosmos-" }
+    set: { service: validator, environment: prod, component: cosmos }
+  - name: DO RPC load balancer
+    match: { provider: digitalocean, resource: "^lb-rpc-" }
+    set: { service: rpc, environment: prod, component: load-balancer }
+  - name: DO RPC nodes
+    match: { provider: digitalocean, resource: "^rpc-arb-" }
+    set: { service: rpc, environment: prod, component: full-node }
+  - name: bounty triage database
+    match: { provider: digitalocean, resource: "^bounty-triage-db$" }
+    set: { service: bounty-triage, environment: prod, component: postgres }
+  - name: observability backups
+    match: { provider: digitalocean, resource: "^obs-backups$" }
+    set: { service: observability, environment: shared, component: backups }
