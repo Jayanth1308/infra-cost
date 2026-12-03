@@ -1,0 +1,10 @@
+product,group_description,description,hours,start,end,USD,project_name,category
+Droplets,,val-cosmos-fra1-01 (s-8vcpu-16gb),720,2026-10-01 00:00:00 +0000,2026-10-30 23:59:59 +0000,$96.00,validator,iaas
+Droplets,,val-cosmos-fra1-02 (s-8vcpu-16gb),720,2026-10-01 00:00:00 +0000,2026-10-30 23:59:59 +0000,$96.00,validator,iaas
+Droplets,,rpc-arb-blr1-01 (s-8vcpu-16gb),720,2026-10-01 00:00:00 +0000,2026-10-30 23:59:59 +0000,$96.00,rpc-edge,iaas
+Droplets,,rpc-arb-blr1-02 (s-8vcpu-16gb),720,2026-10-01 00:00:00 +0000,2026-10-30 23:59:59 +0000,$96.00,rpc-edge,iaas
+Volumes,,rpc-arb-blr1-01-data (500 GiB),720,2026-10-01 00:00:00 +0000,2026-10-30 23:59:59 +0000,$50.00,rpc-edge,iaas
+Load Balancers,,lb-rpc-blr1 (small),720,2026-10-01 00:00:00 +0000,2026-10-30 23:59:59 +0000,$12.00,rpc-edge,iaas
+Database Clusters,,bounty-triage-db (db-s-1vcpu-2gb),720,2026-10-01 00:00:00 +0000,2026-10-30 23:59:59 +0000,$30.00,bounty-triage,iaas
+Spaces,,obs-backups (250 GiB),720,2026-10-01 00:00:00 +0000,2026-10-30 23:59:59 +0000,$5.00,observability,iaas
+Droplets,,old-bastion (s-1vcpu-1gb),720,2026-10-01 00:00:00 +0000,2026-10-30 23:59:59 +0000,$6.00,default,iaas

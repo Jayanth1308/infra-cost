@@ -1,0 +1,8 @@
+resource,vcpus,memory_gb,cpu_p95,mem_p95,days_observed
+rpc-arb-full-01,16,64,0.18,0.31,30
+rpc-eth-archive-01,32,128,0.41,0.62,30
+rpc-eth-archive-03,32,128,0.2,0.3,9
+val-sol-ash-01,32,256,0.72,0.93,30
+rpc-arb-blr1-01,8,16,0.12,0.28,30
+val-cosmos-fra1-01,8,16,0.3,0.52,30
+prometheus-01,8,32,0.22,0.4,30

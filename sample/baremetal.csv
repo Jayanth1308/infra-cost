@@ -1,0 +1,8 @@
+month,provider,server,plan,amount_usd,tags
+2026-10,latitude,val-sol-ash-01,c3.large.x86,1150.00,service=validator;env=prod;component=solana
+2026-10,latitude,val-sol-ash-02,c3.large.x86,1150.00,service=validator;env=prod;component=solana
+2026-10,latitude,rpc-sol-ash-01,c3.large.x86,1150.00,service=rpc;env=prod;component=solana-rpc
+2026-11,latitude,val-sol-ash-01,c3.large.x86,1150.00,service=validator;env=prod;component=solana
+2026-11,latitude,val-sol-ash-02,c3.large.x86,1150.00,service=validator;env=prod;component=solana
+2026-11,latitude,rpc-sol-ash-01,c3.large.x86,1150.00,service=rpc;env=prod;component=solana-rpc
+2026-11,latitude,val-eth-ash-01,s3.large.x86,690.00,service=validator;env=prod;component=ethereum
