@@ -27,6 +27,9 @@ concurrency:
 
 jobs:
   report:
+    # Forks and the public example have no billing access; CI already builds
+    # the report from sample/ on every push, so skip instead of failing.
+    if: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' }}
     runs-on: ubuntu-latest
     env:
       HAS_DO: ${{ secrets.DIGITALOCEAN_TOKEN != '' }}
