@@ -1,5 +1,7 @@
 # Infrastructure cost
 
+[![ci](https://github.com/Jayanth1308/infra-cost/actions/workflows/ci.yml/badge.svg)](https://github.com/Jayanth1308/infra-cost/actions/workflows/ci.yml) ![python](https://img.shields.io/badge/python-3.12-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+
 One monthly view of infrastructure spend across GCP, DigitalOcean and bare metal. Every cost is split by service, environment and component; anything that can't be traced to a service is listed. The view includes month-over-month movers and right-sizing candidates from real utilisation. A short written summary goes on top, which Claude can optionally reword under a check that it invents no numbers.
 
 > **About this repo.** This is a public, runnable example of the approach behind an AI-assisted FinOps dashboard I built at work. It is not that system, which stays private. Everything in `sample/` is synthetic: the projects, machines and amounts are made up.
